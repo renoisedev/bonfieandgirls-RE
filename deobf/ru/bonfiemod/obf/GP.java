@@ -1,0 +1,31 @@
+package ru.bonfiemod.obf;
+
+// $VF: synthetic class
+class GP {
+   static {
+      try {
+         $SwitchMap$ru$bonfiemod$scene$RomanticActivity[GQ.FEET.ordinal()] = 1;
+      } catch (NoSuchFieldError var5) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$scene$RomanticActivity[GQ.SIDE_KISS.ordinal()] = 2;
+      } catch (NoSuchFieldError var4) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$scene$RomanticActivity[GQ.BACK_HUG.ordinal()] = 3;
+      } catch (NoSuchFieldError var3) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$scene$RomanticActivity[GQ.SQUISH.ordinal()] = 4;
+      } catch (NoSuchFieldError var2) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$scene$RomanticActivity[GQ.HOT.ordinal()] = 5;
+      } catch (NoSuchFieldError var1) {
+      }
+   }
+}

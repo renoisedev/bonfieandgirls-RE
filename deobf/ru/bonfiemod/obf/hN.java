@@ -1,0 +1,33 @@
+package ru.bonfiemod.obf;
+
+import ru.bonfiemod.entity.BonfieGatherTask;
+
+// $VF: synthetic class
+class hN {
+   static {
+      try {
+         $SwitchMap$ru$bonfiemod$entity$BonfieGatherTask[BonfieGatherTask.CHOP.ordinal()] = 1;
+      } catch (NoSuchFieldError var5) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$entity$BonfieGatherTask[BonfieGatherTask.MINE.ordinal()] = 2;
+      } catch (NoSuchFieldError var4) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$entity$BonfieGatherTask[BonfieGatherTask.DIG.ordinal()] = 3;
+      } catch (NoSuchFieldError var3) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$entity$BonfieGatherTask[BonfieGatherTask.FISH.ordinal()] = 4;
+      } catch (NoSuchFieldError var2) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$entity$BonfieGatherTask[BonfieGatherTask.MINE_BLOCK.ordinal()] = 5;
+      } catch (NoSuchFieldError var1) {
+      }
+   }
+}

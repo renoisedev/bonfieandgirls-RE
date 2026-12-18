@@ -1,0 +1,189 @@
+package ru.bonfiemod.obf;
+
+import java.lang.invoke.StringConcatFactory;
+import java.util.Locale;
+
+final class yk {
+   private static final String PREFIX = "bonfie.femmi.";
+
+   static String[] reactor() {
+      return lines("reactor", 4);
+   }
+
+   static String gift(String kind) {
+      return key(StringConcatFactory.makeConcatWithConstants<"makeConcatWithConstants","\u0002\u0001","special_gift.">(kind));
+   }
+
+   static String[] patrol() {
+      return lines("patrol", 5);
+   }
+
+   static String[] idleByTier(int tier) {
+      return switch (tier) {
+         case 2 -> lines("scale.idle.s2", 4);
+         case 3 -> lines("scale.idle.s3", 4);
+         default -> lines("scale.idle.s1", 4);
+      };
+   }
+
+   static String[] cooldown() {
+      return lines("ability.cooldown", 4);
+   }
+
+   static String[] rideFire() {
+      return lines("ride.fire", 4);
+   }
+
+   static String[] contact(String action) {
+      return switch (action) {
+         case "hug", "her_hug", "pet", "handshake", "kiss", "touch_chest", "scratch_ear", "rub_belly", "spank", "pat_me" -> lines(
+            StringConcatFactory.makeConcatWithConstants<"makeConcatWithConstants","\u0002\u0001","contact.">(action), 4
+         );
+         default -> null;
+      };
+   }
+
+   static String rideMount() {
+      return key("ride.mount");
+   }
+
+   static String[] lines(String group, int count) {
+      String[] var2 = new String[count];
+
+      for (int var3 = 0; var3 < count; var3++) {
+         var2[var3] = key(group + (var3 + 1));
+      }
+
+      return var2;
+   }
+
+   static String[] pet() {
+      return lines("pet", 4);
+   }
+
+   static String[] noTarget() {
+      return lines("ability.no_target", 3);
+   }
+
+   static String[] ride() {
+      return lines("ride.talk", 10);
+   }
+
+   static String[] noFlock() {
+      return lines("ability.no_flock", 3);
+   }
+
+   static String restyle(String source) {
+      return switch (source) {
+         case "bonfie.companion_girl_entity.141" -> key("help.restyle.1");
+         case "bonfie.companion_girl_entity.145" -> key("help.restyle.2");
+         case "bonfie.companion_girl_entity.149" -> key("help.restyle.3");
+         case "bonfie.companion_girl_entity.153" -> key("help.restyle.4");
+         case "bonfie.companion_girl_entity.157" -> key("help.restyle.5");
+         case "bonfie.companion_girl_entity.161" -> key("help.restyle.6");
+         case "bonfie.companion_girl_entity.165" -> key("help.restyle.7");
+         case "bonfie.companion_girl_entity.169" -> key("help.restyle.8");
+         case "bonfie.companion_girl_entity.173" -> key("help.restyle.9");
+         case "bonfie.companion_girl_entity.177" -> key("help.restyle.10");
+         default -> source;
+      };
+   }
+
+   static String[] aa() {
+      return lines("aa", 4);
+   }
+
+   static String key(String name) {
+      return StringConcatFactory.makeConcatWithConstants<"makeConcatWithConstants","\u0002\u0001","bonfie.femmi.">(name);
+   }
+
+   static String[] noOre() {
+      return lines("ability.no_ore", 3);
+   }
+
+   static String beaconGift() {
+      return key("beacon_gift");
+   }
+
+   static String[] abilityBusy() {
+      return busy();
+   }
+
+   static String[] gifts(th tier) {
+      return lines(StringConcatFactory.makeConcatWithConstants<"makeConcatWithConstants","\u0002\u0001","gift.">(tier.name().toLowerCase(Locale.ROOT)), 4);
+   }
+
+   static String[] ability(String name) {
+      return switch (name) {
+         case "trail_guard" -> lines("ability.trail_guard", 3);
+         case "safety_line" -> lines("ability.safety_line", 3);
+         case "horn_ram" -> lines("ability.horn_ram", 3);
+         case "hoof_stomp" -> lines("ability.hoof_stomp", 3);
+         case "quarry_rhythm" -> lines("ability.quarry_rhythm", 3);
+         case "stone_listen" -> lines("ability.stone_listen", 3);
+         case "flock_call" -> lines("ability.flock_call", 3);
+         case "camp_check" -> lines("ability.camp_check", 3);
+         default -> noTarget();
+      };
+   }
+
+   static String[] missile() {
+      return lines("missile", 4);
+   }
+
+   static String[] chatter(String kind) {
+      return switch (kind) {
+         case "miss", "return", "idle", "rain", "thunder", "night", "morning", "low_mood", "happy", "guard", "caretaker", "wander", "gather", "follow", "heal_concern", "mob" -> lines(
+            StringConcatFactory.makeConcatWithConstants<"makeConcatWithConstants","\u0002\u0001","chatter.">(kind), 4
+         );
+         default -> null;
+      };
+   }
+
+   static String[] armor() {
+      return lines("armor", 4);
+   }
+
+   static String[] taskRefuse() {
+      return lines("task_refuse", 4);
+   }
+
+   static String[] sleepRefuse() {
+      return lines("sleep_refuse", 4);
+   }
+
+   static String rideInvite() {
+      return key("ride.invite");
+   }
+
+   static String[] rideRain() {
+      return lines("ride.rain", 4);
+   }
+
+   static String tierUp(int tier) {
+      return tier >= 3 ? key("scale.up.s3") : key("scale.up.s2");
+   }
+
+   static String[] tailContact() {
+      return lines("contact.scratch_tail", 4);
+   }
+
+   static String[] busy() {
+      return lines("ability.busy", 3);
+   }
+
+   static String[] abilityCooldown() {
+      return cooldown();
+   }
+
+   static String[] adminHints() {
+      return lines("admin", 8);
+   }
+
+   static String[] tierDown() {
+      return lines("scale.down", 3);
+   }
+
+   private yk() {
+   }
+}
