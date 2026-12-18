@@ -18,6 +18,7 @@ patch license gates, decrypt protected resources, and browse the decompiled/deob
 | `src/BonfieDecryptor.java` | Decryptor for `BFE1`/`BFE2` protected resources |
 | `deobf/` | Decompiled and deobfuscated Java source (2,266 files) |
 | `bonfie-decrypted-assets.zip` | Decrypted base assets (863 files, paths under `assets/bonfie/...`) |
+| `reimpl/` | Independent buildable reimplementation source (protection/license code removed) |
 
 ## Requirements
 
@@ -137,6 +138,38 @@ After all `BFE1`/`BFE2` entries are decrypted, the mod's resource wrapper passes
 
 ---
 
+## 4. Independent reimplementation (`reimpl/`)
+
+`reimpl/` is a complete, compilable source tree of **Bonfie and Girls V3.3** with the protection/license layer removed:
+
+- removed `LicenseManager`, `JarIntegrityVerifier`, `ArchiveIntegrityVerifier`, `LicenseServerHandshake`, license/activation screens, integrity checks and `ResourceDecryptMixin`;
+- DLC licensing gates disabled, DLC manager kept functional;
+- all 863 decrypted base assets are bundled as plain files;
+- title screen footer credit: `v3.3 reimplementation by 0xcds4r`.
+
+### Build
+
+```bash
+cd reimpl
+./compile.sh 8000        # javac --release 17; must print 0 errors
+python3 build_jar.py     # assembles build/bonfie-3.3-independent.jar
+```
+
+The scripts expect the PrismLauncher 1.20.1 instance at
+`~/.local/share/PrismLauncher/instances/1.20.1` and the prepared resource inputs in `/tmp/bonfie`:
+`jar_before_decrypt.jar` (non-class resources) and `decrypted/` (decrypted overlays). Paths can be adjusted in the scripts.
+
+### Verified
+
+- `javac`: 0 errors (2,499 classes);
+- client reaches the title screen and loads an existing world;
+- mod initialization logs `[Bonfie] Мод инициализирован.`;
+- no protection/license classes are present in the built JAR.
+
+The built 515 MB JAR is intentionally not committed; only source and build scripts are tracked.
+
+---
+
 # Русская версия
 
 **Bonfie Patcher & Deobfuscation Toolkit** — набор инструментов для JAR-мода **Bonfie and Girls V3.3** (Fabric 1.20.1):
@@ -153,6 +186,7 @@ After all `BFE1`/`BFE2` entries are decrypted, the mod's resource wrapper passes
 | `src/BonfieDecryptor.java` | Декриптор ресурсов `BFE1`/`BFE2` |
 | `deobf/` | Деобфусцированные исходники (2 266 `.java`-файлов) |
 | `bonfie-decrypted-assets.zip` | Расшифрованные базовые ассеты (863 файла, пути `assets/bonfie/...`) |
+| `reimpl/` | Независимые собираемые исходники без защитного/лицензионного кода |
 
 ## Требования
 
@@ -261,3 +295,35 @@ unzip -tq "$JAR"
 - Короткие имена классов и приватных методов вне переименованных ключевых классов автоматически не восстановлены.
 - В части файлов остались комментарии Vineflower о не упрощённых enum-switch; код при этом читаемый.
 - Исходники не соберутся отдельно без ремапленных классов Minecraft/Fabric.
+
+---
+
+## 4. Независимая пересборка (`reimpl/`)
+
+`reimpl/` — полное собираемое дерево исходников **Bonfie and Girls V3.3**, из которого удалён защитный/лицензионный слой:
+
+- удалены `LicenseManager`, `JarIntegrityVerifier`, `ArchiveIntegrityVerifier`, `LicenseServerHandshake`, экраны лицензии/активации, проверки целостности и `ResourceDecryptMixin`;
+- лицензионные проверки DLC отключены, сам DLC-менеджер оставлен рабочим;
+- все 863 расшифрованных базовых ассета вшиваются как обычные файлы;
+- подпись внизу титульного экрана: `v3.3 reimplementation by 0xcds4r`.
+
+### Сборка
+
+```bash
+cd reimpl
+./compile.sh 8000        # javac --release 17; должно вывести 0 ошибок
+python3 build_jar.py     # соберёт build/bonfie-3.3-independent.jar
+```
+
+Скрипты рассчитаны на инстанс PrismLauncher 1.20.1 в
+`~/.local/share/PrismLauncher/instances/1.20.1` и подготовленные ресурсы в `/tmp/bonfie`:
+`jar_before_decrypt.jar` (не-class ресурсы) и `decrypted/` (расшифрованные файлы поверх). Пути при необходимости поправьте в скриптах.
+
+### Проверено
+
+- `javac`: 0 ошибок (2 499 классов);
+- клиент доходит до титульного экрана и загружает существующий мир;
+- инициализация мода пишет `[Bonfie] Мод инициализирован.`;
+- в собранном JAR отсутствуют защитные/лицензионные классы.
+
+Готовый JAR на 515 МБ намеренно не закоммичен; в репозитории лежат только исходники и скрипты сборки.
