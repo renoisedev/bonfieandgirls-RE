@@ -35,11 +35,15 @@ java -cp "$ASM:$ASMT:build" BonfiePatcher /path/to/Bonfie-and-GirlsV3.3.jar
 ## 2. Декриптор
 
 Расшифровывает ресурсы `BFE1`/`BFE2` (анимации, geo, текстуры сущностей) во временную папку.
-Ключ выдаётся из лицензии/device-key конкретной установки.
+Ключ по умолчанию сам вычисляется из `config/bonfie_license.txt` и `config/bonfie_device.key`
+(папка `config` ищется рядом с `mods`, либо задаётся через `--config`). Можно передать
+готовый ключ через `--key <hex>`.
 
 ```bash
 JAR=/path/to/Bonfie-and-GirlsV3.3.jar
-java -Xmx2G -cp "$JAR:build" BonfieDecryptor "$JAR" <KEY_HEX> /tmp/bonfie-decrypted
+java -Xmx2G -cp "$JAR:build" BonfieDecryptor "$JAR" /tmp/bonfie-decrypted
+# или: ... BonfieDecryptor "$JAR" /tmp/bonfie-decrypted --config /path/to/config
+# или: ... BonfieDecryptor "$JAR" /tmp/bonfie-decrypted --key <KEY_HEX>
 cd /tmp/bonfie-decrypted
 zip -u -q "$JAR" -@ < ../bonfie-decrypted.paths.txt
 unzip -tq "$JAR"
