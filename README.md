@@ -1,1 +1,49 @@
 # bonfie-patcher
+
+Инструменты для локальной модификации JAR `Bonfie-and-GirlsV3.3.jar`:
+патчер убирает проверки лицензии, декриптор расшифровывает защищённые ресурсы мода.
+
+## Требования
+
+- JDK 17+
+- ASM 9.x: `asm-9.10.1.jar`, `asm-tree-9.10.1.jar`
+  (можно взять из `libraries/org/ow2/asm/...` PrismLauncher или Maven Central)
+
+## Сборка
+
+```bash
+ASM=/path/to/asm-9.10.1.jar
+ASMT=/path/to/asm-tree-9.10.1.jar
+mkdir -p build
+
+javac -cp "$ASM:$ASMT" -d build src/BonfiePatcher.java
+javac -cp /path/to/Bonfie-and-GirlsV3.3.jar -d build src/BonfieDecryptor.java
+```
+
+## 1. Патчер
+
+Патчит прямо в JAR (создаёт резервную копию `.jar.bak`, если её ещё нет):
+
+- `CR#rjhiiymzvlrqvpgt()` → всегда `true` (экран активации не открывается)
+- `CS#rsyhvknejruwfmla()` → отключена проверка целостности JAR, `resourceCheck` задаётся константой
+- `CM#rmsoxsqnnbfkpdso()` → отключена серверная проверка лицензии при входе
+
+```bash
+java -cp "$ASM:$ASMT:build" BonfiePatcher /path/to/Bonfie-and-GirlsV3.3.jar
+```
+
+## 2. Декриптор
+
+Расшифровывает ресурсы `BFE1`/`BFE2` (анимации, geo, текстуры сущностей) во временную папку.
+Ключ выдаётся из лицензии/device-key конкретной установки.
+
+```bash
+JAR=/path/to/Bonfie-and-GirlsV3.3.jar
+java -Xmx2G -cp "$JAR:build" BonfieDecryptor "$JAR" <KEY_HEX> /tmp/bonfie-decrypted
+cd /tmp/bonfie-decrypted
+zip -u -q "$JAR" -@ < ../bonfie-decrypted.paths.txt
+unzip -tq "$JAR"
+```
+
+После расшифровки `bonfie_license.txt` и `bonfie_device.key` больше не нужны для
+базовых ресурсов мода.
