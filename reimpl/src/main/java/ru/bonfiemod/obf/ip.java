@@ -1,0 +1,27 @@
+package ru.bonfiemod.obf;
+
+import net.minecraft.class_2561;
+import net.minecraft.class_332;
+import net.minecraft.class_4185;
+import net.minecraft.class_7919;
+
+final class ip extends class_4185 {
+   public final ir this$0;
+   ip(ir var1, int var2, int var3) {
+      super(var2, var3, 18, 18, class_2561.method_43471("bonfie.ui.support_hint"), button -> var1.openTelegram("https://t.me/chyelar"), field_40754);
+      this.this$0 = var1;
+      this.method_47400(class_7919.method_47407(this.method_25369()));
+   }
+
+   public void method_48579(class_332 ctx, int mouseX, int mouseY, float delta) {
+      boolean var5 = this.method_49606() || this.method_25370();
+      kN.surface(ctx, this.method_46426(), this.method_46427(), this.field_22758, this.field_22759, this.this$0.pal(), var5 ? 1.0F : 0.3F, false);
+      ctx.method_25300(
+         ir.access$000(this.this$0),
+         "!",
+         this.method_46426() + this.field_22758 / 2,
+         this.method_46427() + (this.field_22759 - 8) / 2,
+         var5 ? this.this$0.pal().title() : this.this$0.pal().accent()
+      );
+   }
+}

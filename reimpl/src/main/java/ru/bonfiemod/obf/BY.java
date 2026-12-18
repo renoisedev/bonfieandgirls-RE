@@ -1,0 +1,23 @@
+package ru.bonfiemod.obf;
+
+// $VF: synthetic class
+class BY {
+   static final int[] $SwitchMap$ru$bonfiemod$item$BirthdayGiftItem$Kind;
+   static {
+      $SwitchMap$ru$bonfiemod$item$BirthdayGiftItem$Kind = new int[BZ.values().length];
+      try {
+         $SwitchMap$ru$bonfiemod$item$BirthdayGiftItem$Kind[BZ.CANDY.ordinal()] = 1;
+      } catch (NoSuchFieldError var3) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$item$BirthdayGiftItem$Kind[BZ.CHOCOLATE.ordinal()] = 2;
+      } catch (NoSuchFieldError var2) {
+      }
+
+      try {
+         $SwitchMap$ru$bonfiemod$item$BirthdayGiftItem$Kind[BZ.TEA.ordinal()] = 3;
+      } catch (NoSuchFieldError var1) {
+      }
+   }
+}

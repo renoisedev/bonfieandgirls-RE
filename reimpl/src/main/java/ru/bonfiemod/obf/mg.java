@@ -1,0 +1,459 @@
+package ru.bonfiemod.obf;
+
+import java.lang.invoke.StringConcatFactory;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import net.minecraft.class_2561;
+import net.minecraft.class_310;
+import net.minecraft.class_327;
+import net.minecraft.class_332;
+import net.minecraft.class_339;
+import net.minecraft.class_342;
+import net.minecraft.class_5250;
+import net.minecraft.class_7919;
+import net.minecraft.class_4185.class_4241;
+import net.minecraft.class_364;
+import net.minecraft.class_4185;
+import ru.bonfiemod.obf.cI;
+import ru.bonfiemod.obf.kp;
+import ru.bonfiemod.obf.mc;
+import ru.bonfiemod.obf.md;
+import ru.bonfiemod.obf.me;
+import ru.bonfiemod.obf.mf;
+import ru.bonfiemod.obf.qF;
+import ru.bonfiemod.obf.qG;
+import ru.bonfiemod.obf.qN;
+
+final class mg {
+   int queryCursor;
+   boolean categoriesOpen;
+   static final int PAD = 12;
+   String query;
+   static final int TEXT = -3849;
+   String category;
+   final kp screen;
+   boolean refocusSearch;
+   int slot;
+   boolean open;
+   static final int MUTED = -3164468;
+   mf tab = mf.SKINS;
+   int scroll;
+   static final int GAP = 4;
+   static final int SELECTED = -5643041;
+   static final int ACCENT = -28227;
+   List<md> choices;
+   String focusWanted;
+   class_342 search;
+
+   List<md> choices() {
+      String var1 = this.query.strip().toLowerCase(Locale.ROOT);
+      ArrayList<md> var2 = new ArrayList();
+      String var3 = qG.girlAt(this.slot);
+      if (this.categoriesOpen) {
+         for (qF var5 : qG.categories()) {
+            if (matches(var5.name(), var5.id(), var1)) {
+               Object var6 = var5.available() ? var5.name() : class_2561.method_43469("bonfie.title.appearance.category_locked", new Object[]{var5.name()});
+               var2.add(
+                  new md(
+                     var5.id(),
+                     (class_2561)var6,
+                     this.category.equals(var5.id()),
+                     var5.available() ? null : class_2561.method_43471("bonfie.title.appearance.category_required"),
+                     var5.available(),
+                     false,
+                     !var5.available()
+                  )
+               );
+            }
+         }
+      } else if (this.showCharacters()) {
+         List var10 = qG.selectedGirls();
+
+         for (String var14 : qG.girlsInCategory(this.category)) {
+            class_2561 var7 = girlName(var14);
+            int var8 = var10.indexOf(var14);
+            Object var9 = var8 < 0 ? var7 : class_2561.method_43469("bonfie.title.appearance.placed", new Object[]{var7, var8 + 1});
+            if (matches(var7, var14, var1)) {
+               var2.add(
+                  new md(
+                     var14,
+                     (class_2561)var9,
+                     var14.equals(var3),
+                     class_2561.method_43469(
+                        var8 < 0 ? "bonfie.title.appearance.place_instruction" : "bonfie.title.appearance.swap_instruction", new Object[]{this.slot + 1}
+                     ),
+                     true,
+                     true,
+                     false
+                  )
+               );
+            }
+         }
+      } else {
+         String var11 = qN.parse(cI.getTitleStyle(var3), var3).key();
+
+         for (qN var15 : qN.all(var3)) {
+            Object var16 = var15.style().hasVariants()
+               ? class_2561.method_43469(
+                  "bonfie.title.styles_variant", new Object[]{var15.style().getDisplayName(), var15.style().getVariantDisplayName(var15.variant())}
+               )
+               : var15.style().getDisplayName();
+            if (matches((class_2561)var16, var15.key(), var1)) {
+               var2.add(new md(var15.key(), (class_2561)var16, var15.key().equals(var11), null, true, false, false));
+            }
+         }
+      }
+
+      return List.copyOf(var2);
+   }
+
+   mg(kp screen) {
+      this.category = "original";
+      this.query = "";
+      this.choices = List.of();
+      this.screen = screen;
+   }
+
+   me layout() {
+      int var1 = Math.max(1, Math.min(this.screen.field_22789 - 20, 548));
+      int var2 = Math.max(1, Math.min(this.screen.field_22790 - 16, 392));
+      int var3 = (this.screen.field_22789 - var1) / 2;
+      int var4 = (this.screen.field_22790 - var2) / 2;
+      boolean var5 = var2 < 300;
+      int var6 = var5 ? 18 : 24;
+      int var7 = var1 >= 410 ? 4 : 2;
+      int var8 = var4 + 51;
+      int var9 = var8 + 4 / var7 * (var6 + 4);
+      int var10 = var5 ? 18 : 21;
+      int var11 = var9 + var10 + 4;
+      int var12 = var5 ? var11 : var11 + 14;
+      int var13 = var5 ? 18 : 20;
+      int var14 = var12 + var13 + 5;
+      int var15 = var5 ? 20 : 27;
+      int var16 = Math.max(1, (var4 + var2 - 54 - var14 + 4) / (var15 + 4));
+      return new me(var3, var4, var1, var2, var8, var6, var7, var9, var10, var11, var5, var12, var13, var14, var15, var16, var1 >= 410 ? 2 : 1);
+   }
+
+   void renderBackdrop(class_332 context) {
+      if (this.open) {
+         me var2 = this.layout();
+         context.method_25294(0, 0, this.screen.field_22789, this.screen.field_22790, -1676670958);
+         context.method_25294(var2.x - 3, var2.y - 3, var2.x + var2.w + 3, var2.y + var2.h + 3, 1717183309);
+         context.method_25296(var2.x, var2.y, var2.x + var2.w, var2.y + var2.h, -232648151, -233762790);
+         context.method_25294(var2.x, var2.y, var2.x + var2.w, var2.y + 1, -28227);
+         context.method_25294(var2.x, var2.y + var2.h - 1, var2.x + var2.w, var2.y + var2.h, -7387523);
+         context.method_25294(var2.x + 12, var2.y + var2.h - 54, var2.x + var2.w - 12, var2.y + var2.h - 53, 1717451099);
+         context.method_25294(var2.x + 12 - 1, var2.listY - 2, var2.x + var2.w - 12 + 1, var2.listBottom() + 2, 1143611706);
+      }
+   }
+
+   static boolean matches(class_2561 text, String id, String query) {
+      return query.isEmpty() || text.getString().toLowerCase(Locale.ROOT).contains(query) || id.toLowerCase(Locale.ROOT).contains(query);
+   }
+
+   boolean isOpen() {
+      return this.open;
+   }
+
+   static class_2561 girlName(String id) {
+      return class_2561.method_43471("entity.bonfie." + (id));
+   }
+
+   int maxScroll(me l) {
+      int var2 = (this.choices.size() + l.columns - 1) / l.columns;
+      return Math.max(0, var2 - l.rows);
+   }
+
+   void changeTab(mf mf2) {
+        this.tab = mf2;
+        this.categoriesOpen = false;
+        this.query = "";
+        this.scroll = 0;
+        this.focusWanted = ("tab:" + ((mf)this.tab));
+        this.screen.rebuild();
+    }
+
+   boolean showCharacters() {
+      return this.tab == mf.CHARACTERS || !qG.categoryOf(qG.girlAt(this.slot)).equals(this.category);
+   }
+
+   void open() {
+        this.open = true;
+        this.category = qG.categoryOf(qG.girlAt(this.slot));
+        this.categoriesOpen = false;
+        this.query = "";
+        this.scroll = 0;
+        this.focusWanted = ("tab:" + ((mf)this.tab));
+    }
+
+   void movePage(int direction) {
+      me var2 = this.layout();
+      int var3 = Math.max(0, Math.min(this.maxScroll(var2), this.scroll + direction * var2.rows));
+      if (var3 != this.scroll) {
+         this.scroll = var3;
+         this.focusWanted = direction < 0 ? "previous" : "next";
+         this.screen.rebuild();
+      }
+   }
+
+   void drawTrimmed(class_332 context, class_2561 text, int x, int y, int width, int color) {
+      context.method_25303(this.font(), fit(this.font(), text.getString(), width), x, y, color);
+   }
+
+   void close() {
+      this.open = false;
+      this.categoriesOpen = false;
+      this.search = null;
+      this.focusWanted = null;
+   }
+
+   void choose(md md2) {
+        if (!md2.available) {
+            return;
+        }
+        if (this.categoriesOpen) {
+            this.category = md2.key;
+            this.categoriesOpen = false;
+            this.query = "";
+            this.scroll = 0;
+            this.focusWanted = "category";
+        } else if (md2.character) {
+            qG.select(this.slot, md2.key);
+            if (this.tab == mf.SKINS) {
+                this.query = "";
+                this.scroll = 0;
+                this.focusWanted = ("tab:" + ((mf)mf.SKINS));
+            } else {
+                this.focusWanted = ("choice:" + ((String)md2.key));
+            }
+        } else {
+            cI.setTitleStyle(qG.girlAt(this.slot), md2.key);
+            this.focusWanted = ("choice:" + ((String)md2.key));
+        }
+        this.screen.rebuild();
+    }
+
+   boolean keyPressed(int key, int modifiers) {
+      if (!this.open) {
+         return false;
+      } else if (key == 256) {
+         if (this.categoriesOpen) {
+            this.categoriesOpen = false;
+            this.query = "";
+            this.scroll = 0;
+            this.focusWanted = "category";
+         } else {
+            this.close();
+         }
+
+         this.screen.rebuild();
+         return true;
+      } else if (key == 70 && (modifiers & 2) != 0) {
+         this.screen.method_25395(this.search);
+         this.search.method_25365(true);
+         return true;
+      } else if (this.search != null && this.search.method_25370()) {
+         return false;
+      } else if (key >= 49 && key <= 52) {
+         this.chooseSlot(key - 49);
+         return true;
+      } else if (key != 266 && key != 267) {
+         return false;
+      } else {
+         this.movePage(key == 266 ? -1 : 1);
+         return true;
+      }
+   }
+
+   void chooseSlot(int n) {
+        this.slot = n;
+        this.category = qG.categoryOf(qG.girlAt(this.slot));
+        this.categoriesOpen = false;
+        this.query = "";
+        this.scroll = 0;
+        this.focusWanted = ("slot:" + ((int)this.slot));
+        this.screen.rebuild();
+    }
+
+   class_2561 categoryName() {
+      return qG.categories()
+         .stream()
+         .filter(item -> item.id().equals(this.category))
+         .map(qF::name)
+         .findFirst()
+         .orElse(class_2561.method_43471("bonfie.title.appearance.original"));
+   }
+
+   boolean mouseScrolled(double amount) {
+      if (!this.open) {
+         return false;
+      } else {
+         me var3 = this.layout();
+         int var4 = Math.max(0, Math.min(this.maxScroll(var3), this.scroll - (int)Math.signum(amount)));
+         if (var4 != this.scroll) {
+            this.scroll = var4;
+            this.screen.rebuild();
+         }
+
+         return true;
+      }
+   }
+
+   void tick() {
+      if (this.open && this.search != null) {
+         this.search.method_1865();
+      }
+   }
+
+   void addWidgets(Consumer<class_339> consumer) {
+        int n;
+        me me2 = this.layout();
+        this.slot = Math.max(0, Math.min(3, this.slot));
+        int n2 = me2.w - 24;
+        consumer.accept((class_339)this.button(me2.x + me2.w - 12 - 58, me2.y + 5, 58, 20, (class_2561)class_2561.method_43471((String)"bonfie.title.styles_back"), false, "close", class_41852 -> {
+            this.close();
+            this.screen.rebuild();
+        }));
+        int n3 = (n2 - 4) / 2;
+        consumer.accept((class_339)this.button(me2.x + 12, me2.y + 28, n3, 21, (class_2561)class_2561.method_43471((String)"bonfie.title.appearance.skins"), this.tab == mf.SKINS, (String)((Object)("tab:" + ((mf)mf.SKINS))), class_41852 -> this.changeTab(mf.SKINS)));
+        consumer.accept((class_339)this.button(me2.x + 12 + n3 + 4, me2.y + 28, n2 - n3 - 4, 21, (class_2561)class_2561.method_43471((String)"bonfie.title.appearance.characters"), this.tab == mf.CHARACTERS, (String)((Object)("tab:" + ((mf)mf.CHARACTERS))), class_41852 -> this.changeTab(mf.CHARACTERS)));
+        int n4 = (n2 - (me2.slotColumns - 1) * 4) / me2.slotColumns;
+        for (int i = 0; i < 4; ++i) {
+            int slotIndex = i;
+            n = i;
+            class_5250 class_52502 = class_2561.method_43469((String)"bonfie.title.appearance.slot", (Object[])new Object[]{i + 1, mg.girlName(qG.girlAt(i))});
+            mc mc2 = this.button(me2.x + 12 + i % me2.slotColumns * (n4 + 4), me2.slotY + i / me2.slotColumns * (me2.slotH + 4), n4, me2.slotH, (class_2561)class_52502, this.slot == i, (String)((Object)("slot:" + ((int)i))), class_41852 -> this.chooseSlot(slotIndex));
+            consumer.accept((class_339)mc2);
+        }
+        consumer.accept((class_339)this.button(me2.x + 12, me2.categoryY, n2, me2.categoryH, (class_2561)class_2561.method_43469((String)(this.categoriesOpen ? "bonfie.title.appearance.category_close" : "bonfie.title.appearance.category"), (Object[])new Object[]{this.categoryName()}), this.categoriesOpen, "category", class_41852 -> {
+            this.categoriesOpen = !this.categoriesOpen;
+            this.query = "";
+            this.scroll = 0;
+            this.focusWanted = "category";
+            this.screen.rebuild();
+        }));
+        this.search = new class_342(this.font(), me2.x + 12 + 1, me2.searchY, n2 - 2, me2.searchH, (class_2561)class_2561.method_43471((String)"bonfie.title.appearance.search"));
+        this.search.method_1880(64);
+        this.search.method_47404((class_2561)class_2561.method_43471((String)"bonfie.title.appearance.search"));
+        this.search.method_1852(this.query);
+        class_342 class_3422 = this.search;
+        this.search.method_1863(string -> {
+            this.queryCursor = class_3422.method_1881();
+            if (this.query.equals(string)) {
+                return;
+            }
+            this.query = string;
+            this.scroll = 0;
+            this.refocusSearch = true;
+            this.screen.rebuild();
+        });
+        consumer.accept((class_339)this.search);
+        if (this.refocusSearch) {
+            this.refocusSearch = false;
+            this.screen.method_25395((class_364)this.search);
+            this.search.method_25365(true);
+            this.search.method_1883(Math.min(this.queryCursor, this.query.length()));
+        }
+        this.choices = this.choices();
+        this.scroll = Math.max(0, Math.min(this.maxScroll(me2), this.scroll));
+        n = (n2 - (me2.columns - 1) * 4) / me2.columns;
+        int n5 = Math.min(me2.shown(), this.choices.size() - this.scroll * me2.columns);
+        for (int i = 0; i < n5; ++i) {
+            md object = this.choices.get(this.scroll * me2.columns + i);
+            class_2561 class_25612 = object.selected ? class_2561.method_43469((String)"bonfie.title.appearance.selected", (Object[])new Object[]{object.label}) : object.label;
+            mc mc3 = this.button(me2.x + 12 + i % me2.columns * (n + 4), me2.listY + i / me2.columns * (me2.rowH + 4), n, me2.rowH, class_25612, object.selected, (String)((Object)("choice:" + ((String)object.key))), arg_0 -> this.choose((md)object));
+            mc3.field_22763 = object.available;
+            mc3.locked = object.locked;
+            if (object.tooltip != null) {
+                mc3.method_47400(class_7919.method_47407((class_2561)object.tooltip));
+            }
+            consumer.accept((class_339)mc3);
+        }
+        mc mc4 = this.button(me2.x + 12, me2.y + me2.h - 49, 26, 18, (class_2561)class_2561.method_43470((String)"\u2039"), false, "previous", class_41852 -> this.movePage(-1));
+        mc4.field_22763 = this.scroll > 0;
+        mc4.method_47400(class_7919.method_47407((class_2561)class_2561.method_43471((String)"bonfie.title.appearance.previous")));
+        consumer.accept((class_339)mc4);
+        mc nextButton = this.button(me2.x + me2.w - 12 - 26, me2.y + me2.h - 49, 26, 18, (class_2561)class_2561.method_43470((String)"\u203a"), false, "next", class_41852 -> this.movePage(1));
+        nextButton.field_22763 = this.scroll < this.maxScroll(me2);
+        nextButton.method_47400(class_7919.method_47407((class_2561)class_2561.method_43471((String)"bonfie.title.appearance.next")));
+        consumer.accept((class_339)nextButton);
+        consumer.accept((class_339)this.button(me2.x + 12, me2.y + me2.h - 26, n2, 20, (class_2561)class_2561.method_43471((String)"bonfie.title.appearance.reset"), false, "reset", class_41852 -> {
+            qG.reset();
+            this.query = "";
+            this.scroll = 0;
+            this.category = "original";
+            this.categoriesOpen = false;
+            this.focusWanted = "reset";
+            this.screen.rebuild();
+        }));
+    }
+
+   static String fit(class_327 font, String text, int width) {
+      return font.method_1727(text) <= width
+         ? text
+         : (font.method_27523(text, Math.max(0, width - font.method_1727("…")))) + "…";
+   }
+
+   void renderForeground(class_332 context) {
+      if (this.open) {
+         me var2 = this.layout();
+         this.drawTrimmed(context, class_2561.method_43471("bonfie.title.styles"), var2.x + 12, var2.y + 10, var2.w - 24 - 66, -3849);
+         class_5250 var3 = this.categoriesOpen
+            ? class_2561.method_43471("bonfie.title.appearance.categories_hint")
+            : (
+               this.tab == mf.SKINS && this.showCharacters()
+                  ? class_2561.method_43469("bonfie.title.appearance.category_pick_hint", new Object[]{this.categoryName(), this.slot + 1})
+                  : class_2561.method_43469(
+                     this.tab == mf.SKINS ? "bonfie.title.appearance.skins_hint" : "bonfie.title.appearance.characters_hint",
+                     new Object[]{girlName(qG.girlAt(this.slot)), this.slot + 1}
+                  )
+            );
+         if (!var2.compact) {
+            this.drawTrimmed(context, var3, var2.x + 12, var2.hintY, var2.w - 24, -3164468);
+         }
+
+         int var4 = this.choices.isEmpty() ? 0 : this.scroll * var2.columns + 1;
+         int var5 = Math.min(this.choices.size(), this.scroll * var2.columns + var2.shown());
+         context.method_27534(
+            this.font(),
+            class_2561.method_43469("bonfie.title.appearance.count", new Object[]{var4, var5, this.choices.size()}),
+            var2.x + var2.w / 2,
+            var2.y + var2.h - 44,
+            -3164468
+         );
+         if (this.choices.isEmpty()) {
+            context.method_27534(
+               this.font(),
+               class_2561.method_43471("bonfie.title.appearance.empty"),
+               var2.x + var2.w / 2,
+               var2.listY + Math.max(4, (var2.listBottom() - var2.listY - 8) / 2),
+               -3164468
+            );
+         }
+      }
+   }
+
+   class_327 font() {
+      return class_310.method_1551().field_1772;
+   }
+
+   mc button(int x, int y, int w, int h, class_2561 label, boolean selected, String focusKey, class_4241 action) {
+      mc var9 = new mc(x, y, w, h, label, selected, action);
+      if (focusKey.equals(this.focusWanted)) {
+         this.focusWanted = null;
+         this.screen.method_25395(var9);
+         var9.method_25365(true);
+      }
+
+      return var9;
+   }
+
+   void rememberSearchFocus() {
+      if (this.open && this.search != null && this.search.method_25370()) {
+         this.queryCursor = this.search.method_1881();
+         this.refocusSearch = true;
+      }
+   }
+}
