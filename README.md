@@ -67,6 +67,8 @@ java -cp "$ASM:$ASM_TREE:build" BonfiePatcher /path/to/Bonfie-and-GirlsV3.3.jar 
 | `aba#rzethycczhnpyics()` | `LicenseManager.isActive()` | Always returns `true` |
 | `tN#rdpgeoxkbwrhlfts()` | `JarIntegrityVerifier.ensureVerified()` | Skips archive verification and sets `lX` (`CV`) with `mod:bonfie`, `3.4`, `4298b4cd3193c707`, 14972 entries |
 | `RY#rdnwlatrpxjtkiqn()` | `LicenseServerHandshake.register()` | No-op; server-side license challenge/kick handlers are not registered |
+| `ZU#isLicensed(String)` / `ZU#state(kH)` | `DlcManager.isLicensed` / `DlcManager.state` | Any DLC archive found in `Bonfie_DLC` is treated as licensed/active; only explicit disable is honoured |
+| `mp#active()` | `LicenseStatus.active()` | Always returns `true` |
 
 Build and run:
 
@@ -256,6 +258,8 @@ java -cp "$ASM:$ASM_TREE:build" BonfiePatcher /path/to/Bonfie-and-GirlsV3.3.jar 
 | `aba#rzethycczhnpyics()` | `LicenseManager.isActive()` | Всегда возвращает `true` |
 | `tN#rdpgeoxkbwrhlfts()` | `JarIntegrityVerifier.ensureVerified()` | Пропускает проверку архива и задаёт `lX` (`CV`) с `mod:bonfie`, `3.4`, `4298b4cd3193c707`, 14972 записи |
 | `RY#rdnwlatrpxjtkiqn()` | `LicenseServerHandshake.register()` | No-op; серверные обработчики challenge/kick не регистрируются |
+| `ZU#isLicensed(String)` / `ZU#state(kH)` | `DlcManager.isLicensed` / `DlcManager.state` | Любой DLC-архив из `Bonfie_DLC` считается лицензированным и активным; учитывается только ручное отключение |
+| `mp#active()` | `LicenseStatus.active()` | Всегда возвращает `true` |
 
 Сборка и запуск:
 

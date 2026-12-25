@@ -16,7 +16,10 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.IntInsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -27,6 +30,8 @@ public final class BonfiePatcher34 {
     private static final String INTEGRITY = "ru/bonfiemod/obf/tN";
     private static final String INTEGRITY_INFO = "ru/bonfiemod/obf/lX";
     private static final String HANDSHAKE = "ru/bonfiemod/obf/RY";
+    private static final String DLC = "ru/bonfiemod/obf/ZU";
+    private static final String LICENSE_STATUS = "ru/bonfiemod/obf/mp";
 
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
@@ -65,6 +70,12 @@ public final class BonfiePatcher34 {
                         } else if (name.equals(HANDSHAKE + ".class")) {
                             out.write(patchHandshake(in.readAllBytes()));
                             patched++;
+                        } else if (name.equals(DLC + ".class")) {
+                            out.write(patchDlc(in.readAllBytes()));
+                            patched++;
+                        } else if (name.equals(LICENSE_STATUS + ".class")) {
+                            out.write(patchLicenseStatus(in.readAllBytes()));
+                            patched++;
                         } else {
                             in.transferTo(out);
                         }
@@ -72,7 +83,7 @@ public final class BonfiePatcher34 {
                     out.closeEntry();
                 }
             }
-            if (patched != 3) throw new IOException("expected 3 class patches, got " + patched);
+            if (patched != 5) throw new IOException("expected 5 class patches, got " + patched);
             Files.move(tmp, jar, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } finally {
             Files.deleteIfExists(tmp);
@@ -118,13 +129,48 @@ public final class BonfiePatcher34 {
         });
     }
 
+    private static byte[] patchDlc(byte[] bytes) {
+        return patchClass(bytes, DLC, cn -> {
+            MethodNode licensed = find(cn, "isLicensed", "(Ljava/lang/String;)Z");
+            InsnList il = new InsnList();
+            il.add(new InsnNode(Opcodes.ICONST_1));
+            il.add(new InsnNode(Opcodes.IRETURN));
+            replaceBody(licensed, il, 0);
+
+            MethodNode state = find(cn, "state", "(Lru/bonfiemod/obf/kH;)Lru/bonfiemod/obf/cn;");
+            il = new InsnList();
+            LabelNode disabled = new LabelNode();
+            il.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "ru/bonfiemod/obf/kH", "getId", "()Ljava/lang/String;", false));
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DLC, "isEnabled", "(Ljava/lang/String;)Z", false));
+            il.add(new JumpInsnNode(Opcodes.IFEQ, disabled));
+            il.add(new FieldInsnNode(Opcodes.GETSTATIC, "ru/bonfiemod/obf/cn", "ACTIVE", "Lru/bonfiemod/obf/cn;"));
+            il.add(new InsnNode(Opcodes.ARETURN));
+            il.add(disabled);
+            il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+            il.add(new FieldInsnNode(Opcodes.GETSTATIC, "ru/bonfiemod/obf/cn", "DISABLED", "Lru/bonfiemod/obf/cn;"));
+            il.add(new InsnNode(Opcodes.ARETURN));
+            replaceBody(state, il, 1);
+        });
+    }
+
+    private static byte[] patchLicenseStatus(byte[] bytes) {
+        return patchClass(bytes, LICENSE_STATUS, cn -> {
+            MethodNode m = find(cn, "active", "()Z");
+            InsnList il = new InsnList();
+            il.add(new InsnNode(Opcodes.ICONST_1));
+            il.add(new InsnNode(Opcodes.IRETURN));
+            replaceBody(m, il, 1);
+        });
+    }
+
     private static byte[] patchClass(byte[] bytes, String name, Consumer<ClassNode> fn) {
         ClassReader cr = new ClassReader(bytes);
         ClassNode cn = new ClassNode();
         cr.accept(cn, 0);
         if (!cn.name.equals(name)) throw new IllegalStateException("unexpected class " + cn.name);
         fn.accept(cn);
-        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
         return cw.toByteArray();
     }
