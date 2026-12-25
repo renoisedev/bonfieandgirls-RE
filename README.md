@@ -15,6 +15,7 @@ patch license gates, decrypt protected resources, and browse the decompiled/deob
 | Path | Description |
 | --- | --- |
 | `src/BonfiePatcher.java` | ASM-based patcher for `Bonfie-and-GirlsV3.3.jar` |
+| `src/BonfiePatcher34.java` | ASM-based patcher for `Bonfie-and-GirlsV3.4.jar` (separate targets) |
 | `src/BonfieDecryptor.java` | Decryptor for `BFE1`/`BFE2` protected resources |
 | `deobf/` | Decompiled and deobfuscated Java source (2,266 files) |
 | `bonfie-decrypted-assets.zip` | Decrypted base assets (863 files, paths under `assets/bonfie/...`) |
@@ -56,6 +57,30 @@ java -cp "$ASM:$ASM_TREE:build" BonfiePatcher /path/to/Bonfie-and-GirlsV3.3.jar
 # optional: skip creating .jar.bak
 java -cp "$ASM:$ASM_TREE:build" BonfiePatcher /path/to/Bonfie-and-GirlsV3.3.jar --no-backup
 ```
+
+### V3.4 patcher (separate)
+
+`BonfiePatcher34` is a separate class for V3.4; do not use the V3.3 patcher on V3.4 because the obfuscation mapping changed completely.
+
+| V3.4 class/method | Deobfuscated equivalent | Effect |
+| --- | --- | --- |
+| `aba#rzethycczhnpyics()` | `LicenseManager.isActive()` | Always returns `true` |
+| `tN#rdpgeoxkbwrhlfts()` | `JarIntegrityVerifier.ensureVerified()` | Skips archive verification and sets `lX` (`CV`) with `mod:bonfie`, `3.4`, `4298b4cd3193c707`, 14972 entries |
+| `RY#rdnwlatrpxjtkiqn()` | `LicenseServerHandshake.register()` | No-op; server-side license challenge/kick handlers are not registered |
+
+Build and run:
+
+```bash
+ASM=/path/to/asm-9.10.1.jar
+ASM_TREE=/path/to/asm-tree-9.10.1.jar
+
+javac -cp "$ASM:$ASM_TREE" -d build src/BonfiePatcher34.java
+java -cp "$ASM:$ASM_TREE:build" BonfiePatcher34 "/path/to/Bonfie-and-GirlsV3.4.jar"
+# optional: skip creating .jar.bak
+java -cp "$ASM:$ASM_TREE:build" BonfiePatcher34 "/path/to/Bonfie-and-GirlsV3.4.jar" --no-backup
+```
+
+A backup is created next to the JAR as `Bonfie-and-GirlsV3.4.jar.bak` (unless it already exists).
 
 ---
 
@@ -182,7 +207,8 @@ The built 515 MB JAR is intentionally not committed; only source and build scrip
 
 | Путь | Описание |
 | --- | --- |
-| `src/BonfiePatcher.java` | Патчер JAR на ASM |
+| `src/BonfiePatcher.java` | Патчер JAR на ASM для V3.3 |
+| `src/BonfiePatcher34.java` | Патчер JAR на ASM для V3.4 (отдельные цели) |
 | `src/BonfieDecryptor.java` | Декриптор ресурсов `BFE1`/`BFE2` |
 | `deobf/` | Деобфусцированные исходники (2 266 `.java`-файлов) |
 | `bonfie-decrypted-assets.zip` | Расшифрованные базовые ассеты (863 файла, пути `assets/bonfie/...`) |
@@ -220,6 +246,30 @@ java -cp "$ASM:$ASM_TREE:build" BonfiePatcher /path/to/Bonfie-and-GirlsV3.3.jar
 # опционально: без создания .jar.bak
 java -cp "$ASM:$ASM_TREE:build" BonfiePatcher /path/to/Bonfie-and-GirlsV3.3.jar --no-backup
 ```
+
+### Патчер для V3.4 (отдельный)
+
+`BonfiePatcher34` — отдельный класс для V3.4; старый патчер для V3.3 на V3.4 не использовать: обфускация и имена классов полностью изменились.
+
+| Класс/метод V3.4 | Аналог после деобфускации | Что делает патч |
+| --- | --- | --- |
+| `aba#rzethycczhnpyics()` | `LicenseManager.isActive()` | Всегда возвращает `true` |
+| `tN#rdpgeoxkbwrhlfts()` | `JarIntegrityVerifier.ensureVerified()` | Пропускает проверку архива и задаёт `lX` (`CV`) с `mod:bonfie`, `3.4`, `4298b4cd3193c707`, 14972 записи |
+| `RY#rdnwlatrpxjtkiqn()` | `LicenseServerHandshake.register()` | No-op; серверные обработчики challenge/kick не регистрируются |
+
+Сборка и запуск:
+
+```bash
+ASM=/path/to/asm-9.10.1.jar
+ASM_TREE=/path/to/asm-tree-9.10.1.jar
+
+javac -cp "$ASM:$ASM_TREE" -d build src/BonfiePatcher34.java
+java -cp "$ASM:$ASM_TREE:build" BonfiePatcher34 "/path/to/Bonfie-and-GirlsV3.4.jar"
+# опционально: без создания .jar.bak
+java -cp "$ASM:$ASM_TREE:build" BonfiePatcher34 "/path/to/Bonfie-and-GirlsV3.4.jar" --no-backup
+```
+
+Резервная копия создаётся рядом как `Bonfie-and-GirlsV3.4.jar.bak` (если её ещё нет).
 
 ---
 
